@@ -4,7 +4,7 @@ import { useEmpruntsStore } from '../stores/emprunts'
 import EmpruntRow from '../components/EmpruntRow.vue'
 
 const empruntsStore = useEmpruntsStore()
-const filtre = ref('tous') // 'tous', 'en_cours', 'retourne'
+const filtre = ref('tous') 
 
 onMounted(() => {
   empruntsStore.chargerEmprunts()
