@@ -1,0 +1,374 @@
+{
+  "info": {
+    "name": "TP3_A26",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Reset DB (Début)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Si le token est vide, on se connecte automatiquement",
+              "if (!pm.collectionVariables.get('token')) {",
+              "    pm.sendRequest({",
+              "        url: 'https://apia26.kalanso.top/auth/connexion',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'talac002@edu.cegepgarneau.ca', password: '123123' })",
+              "        }",
+              "    }, function (err, res) {",
+              "        if (!err && res.code === 200) {",
+              "            pm.collectionVariables.set('token', res.json().token);",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 ou 204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "https://apia26.kalanso.top/db/reset",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        }
+      }
+    },
+    {
+      "name": "01 - Auth - Connexion (Succès)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/auth/connexion",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"talac002@edu.cegepgarneau.ca\",\n  \"password\": \"123123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Token présent', () => pm.expect(pm.response.json().token).to.be.a('string'));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Auth - Connexion (Échec 401)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/auth/connexion",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"talac002@edu.cegepgarneau.ca\",\n  \"password\": \"mauvais_mot_de_passe\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Auth - Inscription (Succès)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/auth/inscription",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"testeur_postman_tfk1989\",\n  \"first_name\": \"Test\",\n  \"last_name\": \"User\",\n  \"email\": \"testeur_tfk1989@edu.cegepgarneau.ca\",\n  \"password\": \"123123\",\n  \"password_confirmation\": \"123123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Auth - Inscription (Validation 422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/auth/inscription",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"testeur_postman_2\",\n  \"first_name\": \"Test\",\n  \"last_name\": \"User\",\n  \"email\": \"pas-un-email\",\n  \"password\": \"123\",\n  \"password_confirmation\": \"123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Emprunts - Créer (Succès)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/api/emprunts",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jeuId\": \"6aee05379d018353486508ed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('empruntId', pm.response.json()._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Emprunts - Même jeu deux fois (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/api/emprunts",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jeuId\": \"6aee05379d018353486508ed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Emprunts - Prolonger",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "https://apia26.kalanso.top/api/emprunts/{{empruntId}}/prolongation",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Emprunts - Prolonger déjà prolongé (409)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "https://apia26.kalanso.top/api/emprunts/{{empruntId}}/prolongation",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Emprunts - Retourner",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "https://apia26.kalanso.top/api/emprunts/{{empruntId}}/retour",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Emprunts - Retourner déjà retourné (409)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "https://apia26.kalanso.top/api/emprunts/{{empruntId}}/retour",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Emprunts - Jeu indisponible (409)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "https://apia26.kalanso.top/api/emprunts",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jeuId\": \"6aee05379d018353486508f4\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 409 (si jeu déjà emprunté ou indispo)', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Sécurité - Sans token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://apia26.kalanso.top/api/emprunts",
+        "auth": { "type": "noauth" }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Sécurité - ID inexistant (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "https://apia26.kalanso.top/api/jeux/123456789012345678901234"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 - Reset DB (Fin)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "https://apia26.kalanso.top/db/reset",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200 ou 204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "empruntId", "value": "" }
+  ]
+}
